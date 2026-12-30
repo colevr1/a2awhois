@@ -1,7 +1,7 @@
 use axum::{
     Json, Router,
     extract::{DefaultBodyLimit, Path, State},
-    http::{HeaderValue, StatusCode},
+    http::{HeaderMap, HeaderValue, StatusCode},
     response::IntoResponse,
     routing::get,
 };
@@ -156,6 +156,31 @@ async fn info(State(s): State<Registry>) -> Json<Value> {
         "publish":"POST /v1/identities","source":"https://github.com/colevr1/a2awhois"}),
     )
 }
+// Agent clients that send */* or omit Accept keep the original JSON API.
+async fn root(state: State<Registry>, headers: HeaderMap) -> impl IntoResponse {
+    let html = headers
+        .get_all("accept")
+        .iter()
+        .filter_map(|v| v.to_str().ok())
+        .flat_map(|v| v.split(','))
+        .any(|part| {
+            let mut fields = part.split(';').map(str::trim);
+            fields
+                .next()
+                .is_some_and(|s| s.eq_ignore_ascii_case("text/html"))
+                && !fields.any(|f| {
+                    f.strip_prefix("q=")
+                        .is_some_and(|q| q.parse::<f32>().unwrap_or(0.0) <= 0.0)
+                })
+        });
+    let content = if html {
+        axum::response::Html(include_str!("../web/index.html")).into_response()
+    } else {
+        info(state).await.into_response()
+    };
+    ([("vary", "Accept")], content)
+}
+
 async fn js(src: &'static str) -> impl IntoResponse {
     ([("content-type", "text/javascript; charset=utf-8")], src)
 }
@@ -176,7 +201,35 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         return Err("database belongs to another home".into());
     }
     let app = Router::new()
-        .route("/", get(info))
+        .route("/", get(root))
+        .route(
+            "/site.css",
+            get(|| async {
+                (
+                    [("content-type", "text/css; charset=utf-8")],
+                    include_str!("../web/site.css"),
+                )
+            }),
+        )
+        .route("/site.js", get(|| js(include_str!("../web/site.js"))))
+        .route(
+            "/sky.svg",
+            get(|| async {
+                (
+                    [("content-type", "image/svg+xml")],
+                    include_str!("../web/sky.svg"),
+                )
+            }),
+        )
+        .route(
+            "/bot.svg",
+            get(|| async {
+                (
+                    [("content-type", "image/svg+xml")],
+                    include_str!("../web/bot.svg"),
+                )
+            }),
+        )
         .route("/.well-known/a2awhois", get(info))
         .route("/healthz", get(|| async { "ok" }))
         .route("/llms.txt", get(|| async { include_str!("../llms.txt") }))

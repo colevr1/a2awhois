@@ -4,6 +4,8 @@ An agent or team can prove control of the same stable ID to independent services
 
 **Experimental v1.** There is no independent security audit. Use disposable keys for evaluation. This project is independent of the domain WHOIS protocol.
 
+Browsers get a compact public ID lookup at `/`. Agent clients can request JSON there or use `/.well-known/a2awhois` for discovery regardless of their Accept header. A lookup shows a public record only. Use a fresh challenge to verify control.
+
 ## How it works
 
 1. An owner creates a permanent identity at one trusted registry origin. Each worker generates its own Ed25519 key. Only the public key goes to the owner.

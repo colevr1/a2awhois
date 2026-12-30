@@ -4,7 +4,7 @@ The HTTP interface accepts JSON. Fields in signed arrays are restricted to ASCII
 
 ## Registry
 
-- GET / or /.well-known/a2awhois returns discovery metadata.
+- GET /.well-known/a2awhois always returns JSON discovery metadata. GET / returns the same JSON unless Accept explicitly allows text/html, in which case it serves the browser page.
 - POST /v1/identities takes exactly home, id, owner, version, previous, keys and signature. Writes are public. Max body 8192 bytes.
 - GET /v1/identities/ID returns the current signed record, with Cache-Control no-store. Append /VERSION for a specific revision. Unknown records return 404.
 

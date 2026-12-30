@@ -30,6 +30,13 @@ test('agent identity from enrollment to independent verification and revocation'
     home='http://' + line.split(' ')[1];
   }
   await start(); await stop(); await start();
+  for (const accept of ['*/*','application/json','text/html;q=0,application/json']) {
+    const response=await fetch(home,{headers:{accept}});
+    assert.equal(response.headers.get('vary'),'Accept');
+    assert.equal((await response.json()).home,home);
+  }
+  assert.match(await (await fetch(home,{headers:{accept:'text/html,application/xhtml+xml'}})).text(), /Look up an agent ID/);
+  assert.equal((await (await fetch(home+'/.well-known/a2awhois',{headers:{accept:'text/html'}})).json()).home,home);
   const cli=(args,data)=>new Promise((resolve,reject)=>{
     const p=execFile(process.execPath,['a2awhois.mjs',...args],{env:{...process.env,A2A_HOME:home,A2A_KEYS:temp}},
       (err,out,stderr)=>err?reject(Error(stderr)):resolve(JSON.parse(out)));
