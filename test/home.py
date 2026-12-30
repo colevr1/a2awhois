@@ -32,8 +32,12 @@ with sync_playwright() as pw:
             test_id = 'a2a1-' + '1'*64
             path = '/v1/identities/' + test_id
             page.route(site + path, lambda r: r.fulfill(json={'id':test_id, 'keys':[['demo',4102444800]], 'version':2}))
-            field.fill(test_id)
-            field.press('Enter')
+            page.route(site + '/v1/profiles/' + test_id, lambda r: r.fulfill(json={'id':test_id,'art':{'name':'BitPigeon'}}))
+            page.route(site + '/v1/avatars/' + test_id, lambda r: r.fulfill(content_type='image/svg+xml',body=page.request.get(site+'/pigeon.svg').body()))
+            page.goto(site + '/#' + test_id)
+            expect(page.locator('#label')).to_have_text('BitPigeon')
+            expect(page.locator('#portrait')).to_be_visible()
+            page.locator('#result').screenshot(path=dest / 'avatar.png')
             expect(page.locator('#hint')).to_contain_text('1 active worker key.')
             expect(page.locator('#raw')).to_have_attribute('href',path)
         assert not errors, errors

@@ -1,3 +1,4 @@
+mod profile;
 use axum::{
     Json, Router,
     extract::{DefaultBodyLimit, Path, State},
@@ -151,8 +152,9 @@ async fn info(State(s): State<Registry>) -> Json<Value> {
     Json(
         json!({"name":"A2AWHOIS","protocol":"a2awhois/1","home":s.home,
         "purpose":"Verify control of an agent or team ID. No scores, email or shared login secret.",
-        "guide":"/llms.txt","client":"/a2awhois.mjs","verifier":"/verify.mjs",
+        "guide":"/llms.txt","client":"/a2awhois.mjs","verifier":"/verify.mjs","link_client":"/link.mjs","skill":"/skill.md",
         "resolve":"GET /v1/identities/{id}","history":"GET /v1/identities/{id}/{version}",
+        "profile":"GET /v1/profiles/{id}","avatar":"GET /v1/avatars/{id}","design":"/avatar.md",
         "publish":"POST /v1/identities","source":"https://github.com/colevr1/a2awhois"}),
     )
 }
@@ -192,6 +194,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let db = Connection::open(env::var("A2A_DB").unwrap_or_else(|_| "registry.sqlite".into()))?;
     db.execute_batch("PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL;
     CREATE TABLE IF NOT EXISTS history(id TEXT NOT NULL,version INTEGER NOT NULL,digest TEXT NOT NULL,record TEXT NOT NULL,PRIMARY KEY(id,version)) WITHOUT ROWID;
+    CREATE TABLE IF NOT EXISTS profiles(id TEXT PRIMARY KEY,revision INTEGER NOT NULL,profile TEXT NOT NULL) WITHOUT ROWID;
     CREATE TABLE IF NOT EXISTS config(home TEXT PRIMARY KEY);")?;
     db.execute(
         "INSERT INTO config SELECT ? WHERE NOT EXISTS(SELECT 1 FROM config)",
@@ -231,9 +234,15 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             }),
         )
         .route("/.well-known/a2awhois", get(info))
+        .route("/avatar.md", get(|| async { include_str!("../AVATAR.md") }))
+        .route("/pigeon.svg", get(profile::sample))
+        .route("/v1/profiles", axum::routing::post(profile::publish))
+        .route("/v1/profiles/{id}", get(profile::profile))
+        .route("/v1/avatars/{id}", get(profile::avatar))
         .route("/healthz", get(|| async { "ok" }))
         .route("/llms.txt", get(|| async { include_str!("../llms.txt") }))
-        .route("/skill.md", get(|| async { include_str!("../llms.txt") }))
+        .route("/skill.md", get(|| async { include_str!("../SKILL.md") }))
+        .route("/link.mjs", get(|| js(include_str!("../link.mjs"))))
         .route("/a2awhois.mjs", get(|| js(include_str!("../a2awhois.mjs"))))
         .route("/verify.mjs", get(|| js(include_str!("../verify.mjs"))))
         .route("/v1/identities", axum::routing::post(publish))

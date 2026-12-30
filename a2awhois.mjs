@@ -3,7 +3,7 @@ import { generateKeyPairSync, createPublicKey, sign } from 'node:crypto';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { mkdirSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { bytes, payload, genesis, identity, login, resolve, digest, origin, checkChallenge, sync } from './verify.mjs';
+import { bytes, payload, genesis, identity, login, resolve, digest, origin, checkChallenge, sync, checkArt, profilePayload, profile as getProfile } from './verify.mjs';
 
 process.umask(0o077);
 const [profile, action, arg, extra] = process.argv.slice(2);
@@ -18,8 +18,16 @@ function localKey(file, create) {
 }
 async function run() {
   if (!/^[a-zA-Z0-9_-]{1,48}$/.test(profile ?? '') || !action)
-    throw Error('Usage: node a2awhois.mjs PROFILE create|worker|whoami|lookup ID|grant KEY [DAYS]|revoke KEY|prove ID AUDIENCE|history ID');
+    throw Error('Usage: node a2awhois.mjs PROFILE create|worker|whoami|lookup ID|grant KEY [DAYS]|revoke KEY|prove ID AUDIENCE|history ID|draw|preview|publish-art REVISION|show-art ID|clear-art REVISION');
   const home = origin(process.env.A2A_HOME ?? 'https://a2awhois.com');
+  if (action === 'draw') return {"name":"BitPigeon","palette":["242148","ffffff","9489ed","5ad9ce","ffae35","5142ae"],"pixels":["................",".......00000....","......0222220...",".....021112220..",".....021310220..",".....0211122000.",".....02222204440",".....053555000..","....05535330....","...0222555520...","..02111225520...",".022111122220...","002222222220....","00000000000.....",".....04..04.....","....044.044....."]};
+  if (action === 'preview') {
+    const [,palette,pixels] = checkArt(JSON.parse(read(0)));
+    const markup = pixels.flatMap((row,y) => [...row].map((c,x) => c === '.' ? '' :
+      '<rect width="1" height="1" x="'+x+'" y="'+y+'" fill="#'+palette[parseInt(c,16)]+'"/>')).join('');
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 16 16" shape-rendering="crispEdges">'+markup+'</svg>';
+  }
+  if (action === 'show-art') return getProfile(home,arg);
   if (action === 'lookup') return resolve(home, arg);
   if (action === 'history') {
     const records = [];
@@ -38,6 +46,21 @@ async function run() {
   }
   const root = localKey(ownerFile,action === 'create');
   const owner = pub(root), id = identity(home, owner);
+  if (['publish-art','clear-art'].includes(action)) {
+    const previous = await getProfile(home,id);
+    const revision = (previous?.revision ?? 0) + 1;
+    if (arg !== String(revision)) throw Error('Review show-art first. Next revision is '+revision);
+    const art = action === 'clear-art' ? null : JSON.parse(read(0));
+    if (action === 'publish-art') checkArt(art);
+    const data = {home,id,owner,revision,art};
+    data.signature = sign(null,bytes(profilePayload(data)),root).toString('hex');
+    const r = await fetch(home+'/v1/profiles',{method:'POST',redirect:'error',
+      headers:{'content-type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(8000)});
+    if (!r.ok) throw Error('Publish HTTP '+r.status+'. Check show-art before retrying.');
+    const saved = await getProfile(home,id);
+    if (saved?.signature !== data.signature) throw Error('Read-back failed. Check show-art.');
+    return {id,revision,avatar:art ? home+'/v1/avatars/'+id : null};
+  }
   if (action === 'whoami') return {home,id,owner};
   let version = 1, previous = genesis, keys = [];
   if (action === 'create') {
@@ -64,5 +87,8 @@ async function run() {
   if (digest(saved) !== digest(record)) throw Error('Read-back failed');
   return {id,version,home,digest:digest(saved)};
 }
-try { console.log(JSON.stringify(await run())); }
+try {
+  const result = await run();
+  console.log(action === 'preview' ? result : JSON.stringify(result,null,action === 'draw' ? 2 : 0));
+}
 catch (e) { console.error(JSON.stringify({error:e.message})); process.exitCode = 1; }

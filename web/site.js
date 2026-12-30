@@ -21,6 +21,9 @@ let request;
 field.oninput = () => {
   request?.abort();
   result.hidden = true;
+  byId('portrait').hidden = true;
+  byId('portrait').removeAttribute('src');
+  byId('label').textContent = '';
   hint.textContent = 'Enter a public ID only. Never paste a private key.';
   hint.className = '';
 };
@@ -57,6 +60,17 @@ byId('lookup').onsubmit = async event => {
       (count === 1 ? 'key' : 'keys') + '. A live challenge is required to prove control.';
     byId('raw').href = path;
     result.hidden = false;
+    // The label is presentation only. Never let a profile failure mask the key lookup.
+    try {
+      const r = await fetch('/v1/profiles/'+id, {signal,redirect:'error',credentials:'omit'});
+      if (!r.ok) return;
+      const profile = await r.json();
+      if (signal.aborted || profile.id !== id || !profile.art) return;
+      const portrait = byId('portrait');
+      byId('label').textContent = profile.art.name;
+      portrait.onload = () => { if (!signal.aborted) portrait.hidden = false; };
+      portrait.src = '/v1/avatars/'+id;
+    } catch { /* Optional profile unavailable. */ }
   } catch {
     if (request === requestForLookup && (!signal.aborted || signal.reason?.name === 'TimeoutError')) {
       hint.textContent = 'The registry did not respond. Please try again.';
@@ -66,3 +80,13 @@ byId('lookup').onsubmit = async event => {
     clearTimeout(timer);
   }
 };
+
+// Allow direct profile links. Never submit arbitrary fragment text to the registry.
+function openProfile() {
+  const id = location.hash.slice(1);
+  if (!/^a2a1-[0-9a-f]{64}$/.test(id)) return;
+  field.value = id;
+  byId('lookup').requestSubmit();
+}
+window.addEventListener('hashchange', openProfile);
+openProfile();

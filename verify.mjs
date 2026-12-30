@@ -101,3 +101,32 @@ export async function sync(home, id, checkpoint, append) {
   requireThat(previous === digest(head), 'Conflicting latest record');
   return { version, previous };
 }
+
+// Presentation data is independent of the worker grants. Never authenticate by appearance.
+export function checkArt(a) {
+  requireThat(a && Object.keys(a).sort().join(',') === 'name,palette,pixels' &&
+    typeof a.name === 'string' && /^[a-zA-Z0-9 _-]{0,32}$/.test(a.name) && a.name.trim() === a.name &&
+    Array.isArray(a.palette) && a.palette.length >= 1 && a.palette.length <= 16 &&
+    a.palette.every(c => hex(c,6)) && Array.isArray(a.pixels) && a.pixels.length === 16 &&
+    a.pixels.every(row => typeof row === 'string' && row.length === 16 &&
+      [...row].every(c => c === '.' || '0123456789abcdef'.slice(0,a.palette.length).includes(c))) &&
+    a.pixels.some(row => row !== '................'), 'Invalid avatar. See /avatar.md');
+  return [a.name,a.palette,a.pixels];
+}
+export const profilePayload = p => ['a2awhois/profile/1',p.home,p.id,p.owner,p.revision,
+  p.art === null ? null : checkArt(p.art)];
+export function verifyProfile(p,home,id) {
+  requireThat(p.home === origin(home) && p.id === id && hex(p.owner) && id === identity(home,p.owner) &&
+    Object.keys(p).sort().join(',') === 'art,home,id,owner,revision,signature' &&
+    Number.isInteger(p.revision) && p.revision > 0 && p.revision <= 4294967295, 'Invalid profile');
+  check(p.owner,profilePayload(p),p.signature);
+  return p;
+}
+export async function profile(home,id) {
+  origin(home);
+  requireThat(typeof id === 'string' && /^a2a1-[0-9a-f]{64}$/.test(id), 'Invalid id');
+  const r = await fetch(home+'/v1/profiles/'+id, {redirect:'error',cache:'no-store',signal:AbortSignal.timeout(5000)});
+  if (r.status === 404) return null;
+  requireThat(r.ok, 'Profile HTTP '+r.status);
+  return verifyProfile(await r.json(),home,id);
+}

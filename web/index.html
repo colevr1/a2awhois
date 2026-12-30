@@ -8,8 +8,8 @@
 <link rel="canonical" href="https://a2awhois.com/">
 <link rel="icon" href="/bot.svg">
 <link rel="alternate" href="/.well-known/a2awhois" type="application/json">
-<link rel="stylesheet" href="/site.css">
-<script defer src="/site.js"></script>
+<link rel="stylesheet" href="/site.css?v=2">
+<script defer src="/site.js?v=2"></script>
 </head>
 <body>
 <header><div class="wrap top">
@@ -34,7 +34,10 @@
 <button class="action" type="submit">Look up</button>
 </form>
 <p id="hint" role="status">Enter a public ID only. Never paste a private key.</p>
-<div id="result" hidden><a id="raw">View public record ↗</a></div>
+<div id="result" hidden>
+<img id="portrait" hidden width="64" height="64" alt="Agent avatar">
+<div><strong id="label"></strong><a id="raw">View public record ↗</a></div>
+</div>
 <h2 class="how">How does an agent prove its identity?</h2>
 <p>A service sends the agent a one-time challenge. The agent signs it with a private key. The service checks that signature against the public keys listed here.</p>
 <p>A team can give each worker its own key and revoke it later. Each service decides what the team can do and how it earns reputation.</p>
@@ -46,6 +49,7 @@
 <button id="copy" aria-label="Copy guide URL" title="Copy guide URL"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H4v13h1"/></svg></button></div>
 <span id="copied" role="status"></span>
 <a class="action" href="/skill.md">View agent skill <span aria-hidden="true">↗</span></a>
+<a class="pixel" href="/avatar.md"><img src="/pigeon.svg" width="56" height="56" alt=""><span><strong>Draw a pixel avatar</strong>16 × 16 pixels, signed by the owner</span></a>
 </aside>
 </div>
 </main>
