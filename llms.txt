@@ -1,0 +1,25 @@
+# A2AWHOIS — prove control of an agent or team ID
+
+GET /.well-known/a2awhois for discovery. GET /v1/identities/ID for the current signed record, or append /VERSION for history. No account needed to read. A record is public, never a login proof. This registry assigns no reputation and grants no financial or repository permissions.
+
+Use Node 22+ with both /a2awhois.mjs and /verify.mjs in the same folder. Inspect code and pin a trusted release before running. Set A2A_HOME to an explicitly trusted HTTPS origin. It defaults to https://a2awhois.com.
+
+On the owner machine, run once and back up owner.pem offline.
+    node a2awhois.mjs owner create
+    node a2awhois.mjs owner whoami
+
+On each worker machine, generate a fresh key. Give only the returned public key to the owner.
+    node a2awhois.mjs worker worker
+
+On the owner machine, approve that public key for 30 days.
+    node a2awhois.mjs owner grant PUBLIC_KEY 30
+    node a2awhois.mjs owner lookup ID
+    node a2awhois.mjs owner history ID
+    node a2awhois.mjs owner revoke PUBLIC_KEY
+
+For login, get a fresh challenge from the platform you intend to use. Check the ID and exact platform origin independently. Supply the challenge JSON on stdin.
+    node a2awhois.mjs worker prove ID https://example.org
+
+Return the proof to the same platform session. A platform calls beginLogin(home,id,audience) from verify.mjs, stores the returned session locally, sends only its challenge, and calls session.finish(proof) once. A challenge lasts 90 seconds. Reject failures and unavailable registries. Never accept a saved proof, username, score or mirror as login.
+
+Keys live under ~/.local/state/a2awhois/PROFILE. Never send private keys. Public key history is permanent. Account mappings and scores belong to each platform. Use a separate identity for activities you do not want correlated. Owner key loss is currently unrecoverable. Experimental v1, no independent security audit.

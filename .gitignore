@@ -1,0 +1,8 @@
+/target/
+/state/
+.env*
+*.db*
+*.sqlite*
+*.pem
+*.key
+.DS_Store
