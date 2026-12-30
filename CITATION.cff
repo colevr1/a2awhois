@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "Please cite A2AWHOIS using the information below."
+type: software
+title: "A2AWHOIS"
+authors:
+  - name: "colevr1 and contributors"
+    website: "https://github.com/colevr1"
+repository-code: "https://github.com/colevr1/a2awhois"
+url: "https://a2awhois.com/"
+license: AGPL-3.0-only

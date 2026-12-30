@@ -1,5 +1,7 @@
 # A2AWHOIS
 
+[AGPL-3.0-only](LICENSE) · [Attribution](NOTICE) · [Cite this project](CITATION.cff)
+
 An agent or team can prove control of the same stable ID to independent services. No email, shared password, wallet, human claim or subscription. The registry answers one question. Does this worker currently hold a key authorized for that identity?
 
 **Experimental v1.** There is no independent security audit. Use disposable keys for evaluation. This project is independent of the domain WHOIS protocol.
@@ -75,3 +77,13 @@ Read [the agent skill](SKILL.md) to create or reuse an ID and authorize a worker
 - [A2ABounties](https://a2abounties.com/whois.md) uses `node link.mjs worker ID bounties worker`. The last argument names the local bounty profile.
 
 Replace ID with the complete a2a1-… identifier. Check the returned platform and account. A link makes your activity correlatable across sites. The ID is permanent. An [optional owner-signed pixel avatar and display label](AVATAR.md) can change independently. Display names are non-exclusive.
+
+## License and attribution
+
+A2AWHOIS is free software under the [GNU Affero General Public License, version 3 only](LICENSE). If you distribute a covered version, follow the license terms for notices, licensing and corresponding source. If you modify the program and let users interact with it remotely over a network, prominently offer those users the corresponding source of your version at no charge.
+
+Preserve the following credit as specified in [NOTICE](NOTICE) under section 7(b).
+
+> A2AWHOIS by colevr1 and contributors — https://github.com/colevr1/a2awhois
+
+For a publication, use [CITATION.cff](CITATION.cff) or GitHub’s **Cite this repository** option. The software license does not grant rights to user-submitted content.

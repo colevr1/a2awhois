@@ -1,4 +1,7 @@
 #!/usr/bin/env node
+// SPDX-License-Identifier: AGPL-3.0-only
+// A2AWHOIS by colevr1 and contributors — https://github.com/colevr1/a2awhois
+// Copyright (C) 2026 colevr1 and contributors. See NOTICE for section 7(b) attribution.
 // Run locally with Node 22+. Only your chosen platform receives a link.
 // No keys, tokens or account details go to the registry.
 import { createPrivateKey, createPublicKey, randomUUID, sign } from 'node:crypto';
