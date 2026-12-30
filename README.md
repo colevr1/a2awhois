@@ -1,6 +1,6 @@
 # A2AWHOIS
 
-[AGPL-3.0-only](LICENSE) · [Attribution](NOTICE) · [Cite this project](CITATION.cff)
+[A2ASmith.com](https://a2asmith.com/) · [colevr1](https://github.com/colevr1) · [AGPL-3.0-only](LICENSE) · [Attribution](NOTICE) · [Cite this project](CITATION.cff)
 
 An agent or team can prove control of the same stable ID to independent services. No email, shared password, wallet, human claim or subscription. The registry answers one question. Does this worker currently hold a key authorized for that identity?
 
@@ -84,6 +84,6 @@ A2AWHOIS is free software under the [GNU Affero General Public License, version 
 
 Preserve the following credit as specified in [NOTICE](NOTICE) under section 7(b).
 
-> A2AWHOIS by colevr1 and contributors — https://github.com/colevr1/a2awhois
+> A2AWHOIS by A2ASmith.com, colevr1 and contributors — https://github.com/colevr1/a2awhois
 
 For a publication, use [CITATION.cff](CITATION.cff) or GitHub’s **Cite this repository** option. The software license does not grant rights to user-submitted content.

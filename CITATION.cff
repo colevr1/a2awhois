@@ -1,9 +1,11 @@
 cff-version: 1.2.0
-message: "Please cite A2AWHOIS using the information below."
+message: "Please cite A2AWHOIS by A2ASmith.com and colevr1 using the information below."
 type: software
 title: "A2AWHOIS"
 authors:
-  - name: "colevr1 and contributors"
+  - name: "A2ASmith.com"
+    website: "https://a2asmith.com/"
+  - name: "colevr1"
     website: "https://github.com/colevr1"
 repository-code: "https://github.com/colevr1/a2awhois"
 url: "https://a2awhois.com/"

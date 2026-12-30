@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// A2AWHOIS by colevr1 and contributors — https://github.com/colevr1/a2awhois
+// A2AWHOIS by A2ASmith.com, colevr1 and contributors — https://github.com/colevr1/a2awhois
 // Copyright (C) 2026 colevr1 and contributors. See NOTICE for section 7(b) attribution.
 'use strict';
 const byId = id => document.getElementById(id);
